@@ -25,34 +25,56 @@ class HybridRetriever:
         model: SentenceTransformer,
         text_field: str = "contextual_text",
         ranker: Ranker | None = None,
+        qdrant_client=None,
+        collection_name: str = "fastapi_docs",
     ) -> None:
         self.chunks = chunks
+        self.chunk_idx_by_id = {c["chunk_id"]: i for i, c in enumerate(chunks)}
         self.model = model
         self.text_field = text_field
         self.ranker = ranker
+        self.qdrant_client = qdrant_client
+        self.collection_name = collection_name
 
         texts = [c[text_field] for c in chunks]
         self.bm25 = BM25Okapi([tokenize(t) for t in texts])
-        self.embeddings = model.encode(
-            texts,
-            normalize_embeddings=True,
-            show_progress_bar=False,
-        )
 
-    def _bm25_ranks(self, query: str) -> list[tuple[int, float]]:
+        # Only compute in-memory embeddings if Qdrant isn't backing dense search
+        self.embeddings = None
+        if self.qdrant_client is None:
+            self.embeddings = model.encode(
+                texts,
+                normalize_embeddings=True,
+                show_progress_bar=False,
+            )
+
+    def _bm25_ranks(self, query: str, pool_k: int = 50) -> list[tuple[int, float]]:
         scores = self.bm25.get_scores(tokenize(query))
-        order = np.argsort(scores)[::-1]
+        order = np.argsort(scores)[::-1][:pool_k]
         return [(int(i), float(scores[i])) for i in order if scores[i] > 0]
 
-    def _dense_ranks(self, query: str) -> list[tuple[int, float]]:
+    def _dense_ranks(self, query: str, pool_k: int = 50) -> list[tuple[int, float]]:
         q_emb = self.model.encode([query], normalize_embeddings=True, show_progress_bar=False)[0]
+        if self.qdrant_client is not None:
+            hits = self.qdrant_client.query_points(
+                collection_name=self.collection_name,
+                query=q_emb.tolist(),
+                limit=pool_k,
+            ).points
+            ranked: list[tuple[int, float]] = []
+            for hit in hits:
+                cid = hit.payload["chunk_id"]
+                if cid in self.chunk_idx_by_id:
+                    ranked.append((self.chunk_idx_by_id[cid], float(hit.score)))
+            return ranked
+
         scores = self.embeddings @ q_emb
-        order = np.argsort(scores)[::-1]
+        order = np.argsort(scores)[::-1][:pool_k]
         return [(int(i), float(scores[i])) for i in order]
 
     def _rrf_ranks(self, query: str, rrf_k: int = 60, pool_k: int = 50) -> list[tuple[int, float]]:
-        bm25_ids = [idx for idx, _ in self._bm25_ranks(query)[:pool_k]]
-        dense_ids = [idx for idx, _ in self._dense_ranks(query)[:pool_k]]
+        bm25_ids = [idx for idx, _ in self._bm25_ranks(query, pool_k=pool_k)]
+        dense_ids = [idx for idx, _ in self._dense_ranks(query, pool_k=pool_k)]
         fused: dict[int, float] = {}
         for ids in (bm25_ids, dense_ids):
             for rank, doc_idx in enumerate(ids, start=1):
@@ -67,16 +89,18 @@ class HybridRetriever:
         rrf_k: int = 60,
         candidate_k: int = 20,
     ) -> list[dict]:
+        pool_k = max(50, candidate_k, top_k * 3)
+
         if mode == "bm25":
-            ranked = self._bm25_ranks(query)[:top_k]
+            ranked = self._bm25_ranks(query, pool_k=pool_k)[:top_k]
         elif mode == "dense":
-            ranked = self._dense_ranks(query)[:top_k]
+            ranked = self._dense_ranks(query, pool_k=pool_k)[:top_k]
         elif mode == "hybrid":
-            ranked = self._rrf_ranks(query, rrf_k=rrf_k)[:top_k]
+            ranked = self._rrf_ranks(query, rrf_k=rrf_k, pool_k=pool_k)[:top_k]
         elif mode == "hybrid_rerank":
             if self.ranker is None:
                 raise ValueError("Pass a FlashRank Ranker to use mode='hybrid_rerank'.")
-            candidates = self._rrf_ranks(query, rrf_k=rrf_k)[:candidate_k]
+            candidates = self._rrf_ranks(query, rrf_k=rrf_k, pool_k=pool_k)[:candidate_k]
             if not candidates:
                 return []
             passages = [

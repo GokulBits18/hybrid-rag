@@ -1,52 +1,418 @@
 [
   {
-    "query": "how to document extra response models in OpenAPI",
+    "query": "How can I add custom responses to a FastAPI endpoint in OpenAPI schema?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/additional-responses.md::c0",
     "expected_doc": "advanced/additional-responses.md",
-    "type": "conceptual"
+    "expected_section": "Overview"
   },
   {
-    "query": "responses parameter 404 model OpenAPI",
+    "query": "How do I return a JSON response with a custom status code, such as 201 \"Created\", in a FastAPI path operation?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/additional-status-codes.md::c1",
+    "expected_doc": "advanced/additional-status-codes.md",
+    "expected_section": "Additional status codes"
+  },
+  {
+    "query": "How can I create a reusable dependency that takes a query parameter value as a parameter, rather than hardcoding it, allowing me to easily switch between different values?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/advanced-dependencies.md::c0",
+    "expected_doc": "advanced/advanced-dependencies.md",
+    "expected_section": "Parameterized dependencies"
+  },
+  {
+    "query": "How can I use `Optional` or `Union` from `typing` to declare that a variable can be `None` or one of several other types in a FastAPI route parameter?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/advanced-python-types.md::c0",
+    "expected_doc": "advanced/advanced-python-types.md",
+    "expected_section": "Using `Union` or `Optional`"
+  },
+  {
+    "query": "How can I write asynchronous tests for a FastAPI application that involves querying an async database library?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/async-tests.md::c0",
+    "expected_doc": "advanced/async-tests.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "How can I configure FastAPI to interpret proxy forwarded headers, specifically the `X-Forwarded-For` header, to pass the original client's IP address to my application?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/behind-a-proxy.md::c1",
+    "expected_doc": "advanced/behind-a-proxy.md",
+    "expected_section": "Proxy Forwarded Headers"
+  },
+  {
+    "query": "How do I specify the response format and content type when returning a custom response in FastAPI?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/custom-response.md::c0",
+    "expected_doc": "advanced/custom-response.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "How do I use the `dataclass` decorator in FastAPI to automatically generate Pydantic models for my dataclasses?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/dataclasses.md::c0",
+    "expected_doc": "advanced/dataclasses.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "How can I create a client library for my FastAPI application in multiple languages using the OpenAPI specification?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/generate-clients.md::c0",
+    "expected_doc": "advanced/generate-clients.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "What is the purpose of the `@FastAPI` decorator in a FastAPI application?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/index.md::c0",
+    "expected_doc": "advanced/index.md",
+    "expected_section": "Additional Features"
+  },
+  {
+    "query": "Can I use base64 encoding to send binary data in JSON responses, or should I use files instead?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/json-base64-bytes.md::c1",
+    "expected_doc": "advanced/json-base64-bytes.md",
+    "expected_section": "Base64 vs Files"
+  },
+  {
+    "query": "How do I create a lifespan dependency with a def function that needs cleanup?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/lifespan.md::c0",
+    "expected_doc": "advanced/lifespan.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "How do I use a third-party ASGI middleware with FastAPI, and what is the general structure of an ASGI middleware class?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/middleware.md::c1",
+    "expected_doc": "advanced/middleware.md",
+    "expected_section": "Adding ASGI middlewares"
+  },
+  {
+    "query": "What path operation should an external API have to be properly documented in an OpenAPI callback scenario?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/openapi-callbacks.md::c0",
+    "expected_doc": "advanced/openapi-callbacks.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "How can I configure my API to notify users when my app initiates a request to their application?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/openapi-webhooks.md::c0",
+    "expected_doc": "advanced/openapi-webhooks.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "What is the purpose of the `@metrics` decorator in FastAPI?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/opentelemetry.md::c0",
+    "expected_doc": "advanced/opentelemetry.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "How can I assign a unique identifier to a path operation in OpenAPI configuration using a query parameter?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/path-operation-advanced-configuration.md::c0",
+    "expected_doc": "advanced/path-operation-advanced-configuration.md",
+    "expected_section": "OpenAPI operationId"
+  },
+  {
+    "query": "How can I set a different limit for a single path operation within an APIRouter?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/request-body-limits.md::c0",
+    "expected_doc": "advanced/request-body-limits.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "How can I use the `Response` parameter to return a specific HTTP status code while still using a `response_model` to filter and convert the data?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/response-change-status-code.md::c1",
+    "expected_doc": "advanced/response-change-status-code.md",
+    "expected_section": "Use case"
+  },
+  {
+    "query": "Can I declare a `response_model` for a `Response` parameter in a path operation function?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/response-cookies.md::c0",
+    "expected_doc": "advanced/response-cookies.md",
+    "expected_section": "Use a `Response` parameter"
+  },
+  {
+    "query": "How can I return custom JSON data from a FastAPI path operation, and what are the performance benefits of using a Response Model over creating a JSONResponse directly?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/response-directly.md::c0",
+    "expected_doc": "advanced/response-directly.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "Can you declare a `response_model` parameter in a path operation function and have it be used to filter and convert the object returned, while also setting headers in a `Response` parameter?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/response-headers.md::c0",
+    "expected_doc": "advanced/response-headers.md",
+    "expected_section": "Use a `Response` parameter"
+  },
+  {
+    "query": "How can I use HTTP Basic Auth in FastAPI to authenticate incoming requests with a username and password?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/security/http-basic-auth.md::c0",
+    "expected_doc": "advanced/security/http-basic-auth.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "What is the purpose of the `@fastapi.security` decorator in FastAPI?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/security/index.md::c0",
+    "expected_doc": "advanced/security/index.md",
+    "expected_section": "Additional Features"
+  },
+  {
+    "query": "How can I leverage OAuth2 scopes to implement a fine-grained permission system in my FastAPI application?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/security/oauth2-scopes.md::c0",
+    "expected_doc": "advanced/security/oauth2-scopes.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "How do I use the `env_var` parameter in a FastAPI route to inject an environment variable into my application?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/settings.md::c0",
+    "expected_doc": "advanced/settings.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "How can I use FastAPI to stream data in real-time, such as text or binary files, without loading them into memory all at once?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/stream-data.md::c1",
+    "expected_doc": "advanced/stream-data.md",
+    "expected_section": "Use Cases"
+  },
+  {
+    "query": "How can I prevent FastAPI from accepting JSON request bodies sent with a `Content-Type` header of `text/plain` when `strict_content_type=True`?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/strict-content-type.md::c0",
+    "expected_doc": "advanced/strict-content-type.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "How can I access the API documentation for a specific sub-application in my FastAPI app?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/sub-applications.md::c5",
+    "expected_doc": "advanced/sub-applications.md",
+    "expected_section": "Check the automatic API docs"
+  },
+  {
+    "query": "How do I configure Jinja2 template engine in a FastAPI application?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/templates.md::c0",
+    "expected_doc": "advanced/templates.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "How can I provide a test-specific replacement for a dependency in my FastAPI application, allowing me to isolate the dependency's behavior during testing without affecting the original application?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/testing-dependencies.md::c0",
+    "expected_doc": "advanced/testing-dependencies.md",
+    "expected_section": "Overriding dependencies during testing"
+  },
+  {
+    "query": "How do I test a path operation that uses a lifespan dependency with a TestClient?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/testing-lifespan.md::c0",
+    "expected_doc": "advanced/testing-lifespan.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "How can I access the raw request data without relying on the automatic validation and conversion provided by FastAPI?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/using-request-directly.md::c0",
+    "expected_doc": "advanced/using-request-directly.md",
+    "expected_section": "Overview"
+  },
+  {
+    "query": "How do I use the `asgi` decorator with the `websockets` class to establish a WebSocket connection in a FastAPI application?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/websockets.md::c1",
+    "expected_doc": "advanced/websockets.md",
+    "expected_section": "In production"
+  },
+  {
+    "query": "How do I integrate a WSGI application, such as Flask or Django, with a FastAPI app using a middleware?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/wsgi.md::c1",
+    "expected_doc": "advanced/wsgi.md",
+    "expected_section": "Using `WSGIMiddleware`"
+  },
+  {
+    "query": "How do I select the FastAPI skill when running \"uvx library-skills\" from my project directory?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "ai-development.md::c1",
+    "expected_doc": "ai-development.md",
+    "expected_section": "Install the skill"
+  },
+  {
+    "query": "How can I include a Pydantic model in the OpenAPI schema for a specific HTTP response status code?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/additional-responses.md::c1",
     "expected_doc": "advanced/additional-responses.md",
-    "type": "exact"
+    "expected_section": "Additional Response with `model`"
   },
   {
-    "query": "return a different HTTP status code dynamically with JSONResponse",
+    "query": "What is the purpose of using `from starlette.responses import JSONResponse` instead of `from fastapi.responses import JSONResponse` in a FastAPI application?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/additional-status-codes.md::c2",
     "expected_doc": "advanced/additional-status-codes.md",
-    "type": "conceptual"
+    "expected_section": "Additional status codes"
   },
   {
-    "query": "status.HTTP_201_CREATED JSONResponse",
-    "expected_doc": "advanced/additional-status-codes.md",
-    "type": "exact"
-  },
-  {
-    "query": "create a parameterized dependency using a callable class",
+    "query": "How can I define a class instance as a callable object that can be used to pass a value to a path operation function in a FastAPI application?",
+    "in_scope": true,
+    "type": "paraphrased",
+    "expected_chunk_id": "advanced/advanced-dependencies.md::c1",
     "expected_doc": "advanced/advanced-dependencies.md",
-    "type": "conceptual"
+    "expected_section": "A \"callable\" instance"
   },
   {
-    "query": "__call__ FixedContentQueryChecker Depends",
-    "expected_doc": "advanced/advanced-dependencies.md",
-    "type": "exact"
+    "query": "Can I use `Optional[str]` instead of `Union[str, None]` to indicate that a parameter is required but can be `None`?",
+    "in_scope": true,
+    "type": "exact",
+    "expected_chunk_id": "advanced/advanced-python-types.md::c1",
+    "expected_doc": "advanced/advanced-python-types.md",
+    "expected_section": "Using `Union` or `Optional`"
   },
   {
-    "query": "how to write async unit tests for FastAPI endpoints",
-    "expected_doc": "advanced/async-tests.md",
-    "type": "conceptual"
+    "query": "What is the difference between TCP and UDP?",
+    "in_scope": false,
+    "type": "out_of_scope",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
   },
   {
-    "query": "AsyncClient ASGITransport pytest.mark.anyio",
-    "expected_doc": "advanced/async-tests.md",
-    "type": "exact"
+    "query": "How do I configure Django ORM migrations for PostgreSQL?",
+    "in_scope": false,
+    "type": "out_of_scope",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
   },
   {
-    "query": "deploy FastAPI behind Traefik or Nginx with a path prefix",
-    "expected_doc": "advanced/behind-a-proxy.md",
-    "type": "conceptual"
+    "query": "How do I register a Blueprint in Flask?",
+    "in_scope": false,
+    "type": "out_of_scope",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
   },
   {
-    "query": "root_path --root-path uvicorn proxy",
-    "expected_doc": "advanced/behind-a-proxy.md",
-    "type": "exact"
+    "query": "Explain how React useEffect cleanup functions work.",
+    "in_scope": false,
+    "type": "out_of_scope",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "What causes a deadlock in a relational database?",
+    "in_scope": false,
+    "type": "out_of_scope",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "How do I reverse a linked list in Python?",
+    "in_scope": false,
+    "type": "out_of_scope",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "What is the capital city of Japan?",
+    "in_scope": false,
+    "type": "out_of_scope",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "How does HTTPS TLS certificate pinning work in Android?",
+    "in_scope": false,
+    "type": "out_of_scope",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "How do I center a div using CSS Flexbox?",
+    "in_scope": false,
+    "type": "out_of_scope",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "What is the time complexity of quicksort in the worst case?",
+    "in_scope": false,
+    "type": "out_of_scope",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "How do I create a Docker multi-stage build for Go?",
+    "in_scope": false,
+    "type": "out_of_scope",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "Explain the difference between L1 and L2 regularization.",
+    "in_scope": false,
+    "type": "out_of_scope",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
   }
 ]
