@@ -1,0 +1,19 @@
+# Virtual environments
+.rag1/
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Cloned third-party docs & local vector DB storage
+data/raw/
+data/qdrant_db/
+qdrant_storage/
+
+# Secrets & OS files
+.env
+.DS_Store
+Thumbs.db

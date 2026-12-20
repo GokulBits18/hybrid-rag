@@ -1,0 +1,12 @@
+.git
+.gitignore
+.rag1
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+qdrant_storage
+data/qdrant_db
+data/raw
+lab1_hybrid.py

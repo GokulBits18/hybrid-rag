@@ -1,0 +1,52 @@
+[
+  {
+    "query": "how to document extra response models in OpenAPI",
+    "expected_doc": "advanced/additional-responses.md",
+    "type": "conceptual"
+  },
+  {
+    "query": "responses parameter 404 model OpenAPI",
+    "expected_doc": "advanced/additional-responses.md",
+    "type": "exact"
+  },
+  {
+    "query": "return a different HTTP status code dynamically with JSONResponse",
+    "expected_doc": "advanced/additional-status-codes.md",
+    "type": "conceptual"
+  },
+  {
+    "query": "status.HTTP_201_CREATED JSONResponse",
+    "expected_doc": "advanced/additional-status-codes.md",
+    "type": "exact"
+  },
+  {
+    "query": "create a parameterized dependency using a callable class",
+    "expected_doc": "advanced/advanced-dependencies.md",
+    "type": "conceptual"
+  },
+  {
+    "query": "__call__ FixedContentQueryChecker Depends",
+    "expected_doc": "advanced/advanced-dependencies.md",
+    "type": "exact"
+  },
+  {
+    "query": "how to write async unit tests for FastAPI endpoints",
+    "expected_doc": "advanced/async-tests.md",
+    "type": "conceptual"
+  },
+  {
+    "query": "AsyncClient ASGITransport pytest.mark.anyio",
+    "expected_doc": "advanced/async-tests.md",
+    "type": "exact"
+  },
+  {
+    "query": "deploy FastAPI behind Traefik or Nginx with a path prefix",
+    "expected_doc": "advanced/behind-a-proxy.md",
+    "type": "conceptual"
+  },
+  {
+    "query": "root_path --root-path uvicorn proxy",
+    "expected_doc": "advanced/behind-a-proxy.md",
+    "type": "exact"
+  }
+]
