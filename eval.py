@@ -98,17 +98,31 @@ def evaluate_end_to_end_llm(retriever: HybridRetriever, in_scope: list[dict], sa
     api_key = os.getenv("LLM_API_KEY", "ollama")
     model = os.getenv("LLM_MODEL", "llama3.2:latest")
 
+    def post_chat(client: httpx.Client, payload: dict) -> dict:
+        for _ in range(4):
+            resp = client.post(
+                f"{base_url}/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}"},
+                json=payload,
+            )
+            if resp.status_code == 429:
+                print("Rate limit hit (429) — waiting 10s before retry...")
+                time.sleep(10)
+                continue
+            resp.raise_for_status()
+            return resp.json()
+        resp.raise_for_status()
+        return {}
+
     pass_rates, faithful_scores = [], []
     with httpx.Client(timeout=httpx.Timeout(90.0, connect=5.0)) as client:
         for item in in_scope[:sample_n]:
             retrieved = retriever.search(item["query"], mode="hybrid", top_k=3)
             context = "\n\n".join(f"[{c['chunk_id']}]:\n{c['raw_text'][:500]}" for c in retrieved)
 
-            # 1. Generate grounded JSON answer + citations
-            gen_resp = client.post(
-                f"{base_url}/chat/completions",
-                headers={"Authorization": f"Bearer {api_key}"},
-                json={
+            gen_data = post_chat(
+                client,
+                {
                     "model": model,
                     "temperature": 0.0,
                     "max_tokens": 2048,
@@ -125,11 +139,7 @@ def evaluate_end_to_end_llm(retriever: HybridRetriever, in_scope: list[dict], sa
                     ],
                 },
             )
-            if gen_resp.is_error:
-                print(f"API error ({gen_resp.status_code}): {gen_resp.text}")
-                gen_resp.raise_for_status()
-
-            raw = gen_resp.json()["choices"][0]["message"]["content"]
+            raw = gen_data["choices"][0]["message"]["content"]
             match = re.search(r"\{.*\}", raw, flags=re.DOTALL)
             if not match:
                 continue
@@ -137,18 +147,17 @@ def evaluate_end_to_end_llm(retriever: HybridRetriever, in_scope: list[dict], sa
                 parsed = json.loads(match.group(0))
             except json.JSONDecodeError:
                 continue
+
             answer = parsed.get("answer", "")
             check = verify_citations(parsed.get("citations", []), retrieved)
             pass_rates.append(check["pass_rate"])
 
-            # 2. LLM-as-judge faithfulness check
-            judge_resp = client.post(
-                f"{base_url}/chat/completions",
-                headers={"Authorization": f"Bearer {api_key}"},
-                json={
+            judge_data = post_chat(
+                client,
+                {
                     "model": model,
                     "temperature": 0.0,
-                    "max_tokens": 256,
+                    "max_tokens": 1024,
                     "messages": [
                         {
                             "role": "system",
@@ -161,18 +170,13 @@ def evaluate_end_to_end_llm(retriever: HybridRetriever, in_scope: list[dict], sa
                     ],
                 },
             )
-            if judge_resp.is_error:
-                print(f"Judge error ({judge_resp.status_code}): {judge_resp.text}")
-                judge_resp.raise_for_status()
-
-            verdict = judge_resp.json()["choices"][0]["message"]["content"].strip().upper()
+            verdict = judge_data["choices"][0]["message"]["content"].strip().upper()
             faithful_scores.append(1.0 if "YES" in verdict else 0.0)
 
     if pass_rates:
         print(f"\n## End-to-End Generation Metrics (n={len(pass_rates)} queries, model={model})")
         print(f"- **Verbatim Citation Pass Rate:** {sum(pass_rates) / len(pass_rates):.1%}")
         print(f"- **Answer Faithfulness Rate:**    {sum(faithful_scores) / len(faithful_scores):.1%}")
-
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -196,9 +200,15 @@ def main() -> None:
         ("BM25 (plain)", plain_ret, "bm25"),
         ("Dense (plain)", plain_ret, "dense"),
         ("Hybrid RRF (plain)", plain_ret, "hybrid"),
-        ("Hybrid RRF (contextual)", ctx_ret, "hybrid"),
-        ("Hybrid RRF + Reranker (contextual)", ctx_ret, "hybrid_rerank"),
+        ("Hybrid RRF (structural prefix)", ctx_ret, "hybrid"),
     ]
+
+    if all(c.get("llm_contextual_text") for c in chunks):
+        llm_ctx_ret = HybridRetriever(chunks, model=model, text_field="llm_contextual_text", ranker=ranker)
+        configs.append(("Hybrid RRF (LLM contextual)", llm_ctx_ret, "hybrid"))
+        configs.append(("Hybrid RRF + Reranker (LLM contextual)", llm_ctx_ret, "hybrid_rerank"))
+    else:
+        configs.append(("Hybrid RRF + Reranker (structural)", ctx_ret, "hybrid_rerank"))
 
     print("| Pipeline Variant | Doc R@5 | Section R@5 | Chunk R@5 | Chunk MRR@5 | Median Latency |")
     print("| :--- | :---: | :---: | :---: | :---: | :---: |")

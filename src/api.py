@@ -14,7 +14,7 @@ from src.index_qdrant import COLLECTION_NAME, get_qdrant_client
 from src.retrieve import HybridRetriever, load_chunks
 from src.verify import verify_citations
 
-RELEVANCE_THRESHOLD = 0.25  # FlashRank score (0 to 1); below this = general question
+RELEVANCE_THRESHOLD = 0.05  # FlashRank score (0 to 1); below this = general question
 state: dict = {}
 
 

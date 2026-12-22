@@ -104,7 +104,7 @@ class HybridRetriever:
             if not candidates:
                 return []
             passages = [
-                {"id": idx, "text": self.chunks[idx][self.text_field]}
+                {"id": idx, "text": self.chunks[idx][self.text_field][:1200]}
                 for idx, _ in candidates
             ]
             reranked = self.ranker.rerank(RerankRequest(query=query, passages=passages))
