@@ -414,5 +414,85 @@
     "expected_chunk_id": null,
     "expected_doc": null,
     "expected_section": null
+  },
+  {
+    "query": "How do I define a Starlette Route table without using decorators?",
+    "in_scope": false,
+    "type": "hard_near_miss",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "How do I use Pydantic v2 model_validator with mode='after' in a standalone script?",
+    "in_scope": false,
+    "type": "hard_near_miss",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "How do I parse a raw JSON list with Pydantic TypeAdapter outside any web framework?",
+    "in_scope": false,
+    "type": "hard_near_miss",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "How do I attach a Flask before_request hook to a Blueprint?",
+    "in_scope": false,
+    "type": "hard_near_miss",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "How do I configure SQLAlchemy 2.0 async_sessionmaker with expire_on_commit=False?",
+    "in_scope": false,
+    "type": "hard_near_miss",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "How do I tune Gunicorn UvicornWorker keep-alive timeout flags?",
+    "in_scope": false,
+    "type": "hard_near_miss",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "How do I write a Starlette BackgroundTask directly on a PlainTextResponse?",
+    "in_scope": false,
+    "type": "hard_near_miss",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "How do I use Pydantic Field(alias=...) with populate_by_name in v2?",
+    "in_scope": false,
+    "type": "hard_near_miss",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "How do I register a custom error handler in Flask using app.errorhandler(404)?",
+    "in_scope": false,
+    "type": "hard_near_miss",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
+  },
+  {
+    "query": "How do I run Alembic autogenerate migrations against an async PostgreSQL engine?",
+    "in_scope": false,
+    "type": "hard_near_miss",
+    "expected_chunk_id": null,
+    "expected_doc": null,
+    "expected_section": null
   }
 ]

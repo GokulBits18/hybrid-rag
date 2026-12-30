@@ -26,39 +26,44 @@ Public Markdown Docs (38 FastAPI files -> 37 non-empty docs after 15-word filter
 
 ## Retrieval Benchmark (`eval.py`)
 
-Evaluated on **52 questions** (`data/eval_set.json`: **40 in-scope** chunk/section-level queries across all 37 docs—20 paraphrased + 20 exact-identifier—plus **12 out-of-scope** queries including Django/Flask near-misses). Run on laptop CPU using `all-MiniLM-L6-v2` and `ms-marco-MiniLM-L-12-v2`:
+Evaluated on **62 questions** (`data/eval_set.json`: **40 in-scope** chunk/section-level queries across all 37 docs—20 paraphrased + 20 exact-identifier—plus **22 out-of-scope** queries, including 10 hard Starlette, Pydantic v2, Flask, SQLAlchemy, and Uvicorn near-misses). Run on laptop CPU using `all-MiniLM-L6-v2` and `ms-marco-MiniLM-L-12-v2`:
 
 | Pipeline Variant | Doc R@5 | Section R@5 | Chunk R@5 | Chunk MRR@5 | Median Latency (CPU) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| BM25 (plain) | 92.5% | 87.5% | 87.5% | 0.728 | 3.0 ms |
-| Dense (plain) | 90.0% | 77.5% | 77.5% | 0.627 | 21.7 ms |
-| Hybrid RRF (`k=60`, plain) | 92.5% | 87.5% | 87.5% | 0.729 | 25.7 ms |
-| **Hybrid RRF (`k=60`, structural prefix)** | **95.0%** | **92.5%** | **92.5%** | **0.817** | **25.1 ms** |
-| Hybrid RRF (`k=60`, 3B LLM contextual) | 95.0% | 87.5% | 87.5% | 0.699 | 25.9 ms |
-| Hybrid RRF + FlashRank Reranker (LLM contextual) | 92.5% | 70.0% | 70.0% | 0.460 | 2338.0 ms |
+| BM25 (plain) | 92.5% | 87.5% | 87.5% | 0.728 | 2.5 ms |
+| Dense (plain) | 90.0% | 77.5% | 77.5% | 0.627 | 18.0 ms |
+| Hybrid RRF (`k=60`, plain) | 92.5% | 87.5% | 87.5% | 0.729 | 21.0 ms |
+| **Hybrid RRF (`k=60`, structural prefix)** | **95.0%** | **92.5%** | **92.5%** | **0.817** | **20.7 ms** |
+| Hybrid RRF + FlashRank Reranker (structural) | 95.0% | 87.5% | 87.5% | 0.713 | 2197.9 ms |
+| Hybrid RRF (`k=60`, 3B LLM contextual) | 95.0% | 87.5% | 87.5% | 0.699 | 18.8 ms |
+| Hybrid RRF + FlashRank Reranker (LLM contextual) | 92.5% | 70.0% | 70.0% | 0.460 | 2263.9 ms |
 
 ### Key Empirical Findings
-- **Structural prefix beat 3B LLM summaries:** Adding a zero-cost `Page | Section | Source` prefix lifted Chunk R@5 from **87.5% -> 92.5%** and Chunk MRR@5 from **0.729 -> 0.817** at ~25 ms. Generating per-chunk summaries with a 3B model (`llama3.2:latest`) produced repetitive sibling summaries on long pages (`oauth2-scopes.md`, `settings.md`) and pushed chunks toward `all-MiniLM-L6-v2`'s 256-token ceiling, dropping Chunk MRR@5 to `0.699`.
-- **MS-MARCO reranking hurt chunk ranking on technical docs:** `ms-marco-MiniLM-L-12-v2` (trained on web search, not Python API docs) reduced Chunk MRR@5 while adding ~90x CPU latency (`25.1 ms -> 2338.0 ms`). Keeping `Hybrid RRF (structural prefix)` as the primary ranker and using FlashRank strictly where it wins (relevance gating) gave the best speed/accuracy trade-off.
+- **Controlled reranker comparison:** Holding the text representation fixed at `structural prefix`, `Hybrid RRF` (**92.5% Chunk R@5, 0.817 MRR, 20.7 ms**) still outperforms `Hybrid RRF + Reranker (structural)` (**87.5% Chunk R@5, 0.713 MRR, 2197.9 ms**). Because `ms-marco-MiniLM-L-12-v2` is trained on web search rather than Python API docs, the API defaults to `Hybrid RRF (structural prefix)` for ranking and uses FlashRank strictly as a fast top-3 relevance gate (`score_relevance()`).
+- **Structural prefix beat 3B LLM summaries:** Adding a zero-cost `Page | Section | Source` prefix lifted Chunk R@5 from **87.5% -> 92.5%** and Chunk MRR@5 from **0.729 -> 0.817**. Generating per-chunk summaries with a 3B model (`llama3.2:latest`) produced repetitive sibling summaries on long pages (`oauth2-scopes.md`, `settings.md`) and pushed chunks toward `all-MiniLM-L6-v2`'s 256-token ceiling, dropping Chunk MRR@5 to `0.699`.
 
-## Relevance Gate Calibration
+## Relevance Gate Calibration (Held-Out 60/40 Split)
 
-Rather than picking a magic threshold, FlashRank top-1 scores were plotted across all **40 in-scope** vs. **12 out-of-scope** queries:
+FlashRank max top-3 scores (`score_relevance()`) were split deterministically (`seed=42`) into **60% calibration (n=37)** and **40% held-out test (n=25)** across all **40 in-scope** and **22 out-of-scope** queries (including 10 hard Starlette/Pydantic/Flask/Uvicorn near-misses):
 
-- **In-scope (n=40):** min `0.065`, median `0.998`, max `1.000`
-- **Out-of-scope (n=12):** min `0.000`, median `0.000`, max `0.011`
-- **Chosen threshold:** **`0.05`** (`F1 = 1.000`, `Precision = 1.000`, `Recall = 1.000`)
+- **In-scope (n=40):** min `0.071`, median `0.998`, max `1.000`
+- **Out-of-scope + hard near-misses (n=22):** min `0.000`, median `0.000`, max `0.674`
+- **Calibrated threshold (60% train):** **`0.70`** (`Train F1 = 1.000`)
+- **Held-out unseen test (40% test, n=25):** **`F1 = 0.968`**, **`Precision = 1.000`**, **`Recall = 0.938`**
 
 [docs/threshold_distribution.png]
 
 ## End-to-End Citation & Faithfulness Results
 
-Measured via `python eval.py --with-llm --llm-sample 10` using `openai/gpt-oss-20b` (Groq) with `src/verify.py` and an LLM-as-judge faithfulness check:
+Measured via `python eval.py --with-llm --llm-sample 10` on a **seeded random sample (`n=10`, `seed=42`)** using full chunk `raw_text` (no truncation), `openai/gpt-oss-20b` (Groq), and `src/verify.py` (JSON parse failures counted as `0.0` in the denominator):
 
-| Metric | Result (`n=10`) | What it measures |
+| Metric | Result (`n=10`) | Notes |
 | :--- | :---: | :--- |
-| **Verbatim Citation Pass Rate** | **76.7%** | Share of LLM-generated quotes found word-for-word in the retrieved `raw_text` (23.3% altered/paraphrased quotes were caught and blocked before reaching the user) |
-| **Answer Faithfulness Rate** | **60.0%** | Share of answers where a strict LLM judge verified every factual claim against the retrieved context |
+| **JSON Parse Failures** | **0 / 10** | Counted as `0.0` in both metrics below if any occur |
+| **Verbatim Citation Pass Rate** | **86.7%** | Up from `76.7%` when chunks were truncated to 500 chars |
+| **Answer Faithfulness Rate** | **70.0%** | Up from `60.0%` when chunks were truncated to 500 chars |
+
+> **Methodology caveat:** Both the generator and faithfulness judge used `openai/gpt-oss-20b` (same-model judging can introduce self-preference bias), and `n=10` carries a wide confidence interval. Evaluating with an independent judge model over `n=30+` queries is the next planned step.
 
 ## Design Questions Answered
 
@@ -152,13 +157,13 @@ Starts Qdrant (`v1.13.4`) on port `6333`, indexes `data/chunks.json` idempotentl
 
 ```powershell
 $body = @{ query = "how to document extra response models in OpenAPI"; top_k = 3 } | ConvertTo-Json
-Invoke-RestMethod -Uri "[http://127.0.0.1:8000/query](http://127.0.0.1:8000/query)" -Method Post -ContentType "application/json" -Body $body | ConvertTo-Json -Depth 5
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/query" -Method Post -ContentType "application/json" -Body $body | ConvertTo-Json -Depth 5
 ```
 
 ### Reproducing the Raw Docs
 
 ```powershell
-git clone --depth 1 --filter=blob:none --sparse [https://github.com/fastapi/fastapi.git](https://github.com/fastapi/fastapi.git) temp_fastapi
+git clone --depth 1 --filter=blob:none --sparse https://github.com/fastapi/fastapi.git temp_fastapi
 git -C temp_fastapi sparse-checkout set docs/en/docs
 ```
 

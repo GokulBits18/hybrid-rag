@@ -61,7 +61,7 @@ with st.sidebar:
     st.title("Retrieval Controls")
     api_url = st.text_input("FastAPI URL", value="http://127.0.0.1:8000").rstrip("/")
     top_k = st.slider("Top-K Citations", min_value=1, max_value=10, value=3)
-    use_reranker = st.toggle("Enable FlashRank Reranker", value=True)
+    use_reranker = st.toggle("Enable FlashRank Reranker", value=False)
     candidate_k = st.slider(
         "RRF Candidate Pool",
         min_value=5,

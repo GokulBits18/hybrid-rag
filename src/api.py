@@ -14,7 +14,7 @@ from src.index_qdrant import COLLECTION_NAME, get_qdrant_client
 from src.retrieve import HybridRetriever, load_chunks
 from src.verify import verify_citations
 
-RELEVANCE_THRESHOLD = 0.05  # FlashRank score (0 to 1); below this = general question
+RELEVANCE_THRESHOLD = 0.70
 state: dict = {}
 
 
@@ -23,7 +23,13 @@ async def lifespan(app: FastAPI):
     chunks = load_chunks()
     qdrant = get_qdrant_client()
     model = SentenceTransformer("all-MiniLM-L6-v2")
-    ranker = Ranker(model_name="ms-marco-MiniLM-L-12-v2")
+
+    cache_dir = os.getenv("FLASHRANK_CACHE_DIR")
+    ranker = (
+        Ranker(model_name="ms-marco-MiniLM-L-12-v2", cache_dir=cache_dir)
+        if cache_dir
+        else Ranker(model_name="ms-marco-MiniLM-L-12-v2")
+    )
 
     state["chunks"] = chunks
     state["chunk_by_id"] = {c["chunk_id"]: c for c in chunks}
@@ -48,7 +54,7 @@ app = FastAPI(title="Hybrid RAG API", version="1.0.0", lifespan=lifespan)
 class QueryRequest(BaseModel):
     query: str = Field(..., min_length=2)
     top_k: int = Field(default=3, ge=1, le=10)
-    use_reranker: bool = True
+    use_reranker: bool = False  # Default to winning Hybrid RRF (structural prefix)
     candidate_k: int = Field(default=10, ge=5, le=50)
 
 
@@ -82,10 +88,9 @@ def _call_llm(messages: list[dict], json_mode: bool = False, retries: int = 2) -
     if not base_url:
         raise ValueError("LLM_BASE_URL not set")
 
-    payload: dict = {"model": model, "temperature": 0.2, "max_tokens": 250, "messages": messages}
+    payload: dict = {"model": model, "temperature": 0.2, "max_tokens": 1024, "messages": messages}
     if json_mode:
         payload["temperature"] = 0.0
-        payload["response_format"] = {"type": "json_object"}
 
     last_exc: Exception | None = None
     for attempt in range(retries + 1):
@@ -96,7 +101,7 @@ def _call_llm(messages: list[dict], json_mode: bool = False, retries: int = 2) -
                 headers={"Authorization": f"Bearer {api_key}"},
             )
             resp.raise_for_status()
-            return resp.json()["choices"][0]["message"]["content"].strip()
+            return (resp.json()["choices"][0]["message"]["content"] or "").strip()
         except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPStatusError) as exc:
             last_exc = exc
             if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code < 500:
@@ -107,9 +112,8 @@ def _call_llm(messages: list[dict], json_mode: bool = False, retries: int = 2) -
     raise last_exc  # type: ignore[misc]
 
 
-def generate_llm_answer(query: str, retrieved: list[dict], use_reranker: bool) -> tuple[str, list[dict], str]:
-    top_score = retrieved[0]["score"] if retrieved else 0.0
-    is_doc_relevant = bool(retrieved) and (not use_reranker or top_score >= RELEVANCE_THRESHOLD)
+def generate_llm_answer(query: str, retrieved: list[dict], relevance_score: float) -> tuple[str, list[dict], str]:
+    is_doc_relevant = bool(retrieved) and relevance_score >= RELEVANCE_THRESHOLD
 
     if not is_doc_relevant:
         try:
@@ -128,14 +132,15 @@ def generate_llm_answer(query: str, retrieved: list[dict], use_reranker: bool) -
                 "out_of_scope",
             )
 
+    # Pass full raw_text of each chunk (no [:500] truncation)
     context = "\n\n".join(
-        f"[{c['chunk_id']}] ({c['title']} > {c['section']}):\n{c['raw_text'][:500]}"
+        f"[{c['chunk_id']}] ({c['title']} > {c['section']}):\n{c['raw_text']}"
         for c in retrieved
     )
     system_prompt = (
         "Answer the user's question using ONLY the provided FastAPI documentation chunks. "
-        "Return strict JSON with keys 'answer' (concise 2-4 sentences) and 'citations' "
-        "(a list of objects with 'chunk_id' and 'quote'). "
+        "Output ONLY raw JSON (no markdown) with keys 'answer' (concise 2-4 sentences) and 'citations' "
+        "([{\"chunk_id\": \"...\", \"quote\": \"...\"}]). "
         "Every 'quote' MUST be copied word-for-word from that exact chunk_id."
     )
     try:
@@ -146,8 +151,10 @@ def generate_llm_answer(query: str, retrieved: list[dict], use_reranker: bool) -
             ],
             json_mode=True,
         )
-        raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.DOTALL)
-        parsed = json.loads(raw)
+        match = re.search(r"\{.*\}", raw, flags=re.DOTALL)
+        if not match:
+            raise json.JSONDecodeError("No JSON object found", raw, 0)
+        parsed = json.loads(match.group(0))
 
         raw_citations = []
         for item in parsed.get("citations", []):
@@ -183,7 +190,12 @@ def query_docs(req: QueryRequest) -> dict:
         top_k=req.top_k,
         candidate_k=req.candidate_k,
     )
-    answer, raw_citations, answer_mode = generate_llm_answer(req.query, retrieved, req.use_reranker)
+    relevance_score = (
+        retrieved[0]["score"]
+        if (req.use_reranker and retrieved)
+        else state["retriever"].score_relevance(req.query, retrieved)
+    )
+    answer, raw_citations, answer_mode = generate_llm_answer(req.query, retrieved, relevance_score)
     check = verify_citations(raw_citations, retrieved)
     latency_ms = round((time.perf_counter() - t0) * 1000, 1)
 
@@ -191,6 +203,7 @@ def query_docs(req: QueryRequest) -> dict:
         "query": req.query,
         "answer": answer,
         "answer_mode": answer_mode,
+        "relevance_score": round(relevance_score, 4),
         "citations": check["verified"],
         "citation_pass_rate": check["pass_rate"],
         "rejected_citations": len(check["rejected"]),

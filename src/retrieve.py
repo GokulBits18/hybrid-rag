@@ -126,3 +126,17 @@ class HybridRetriever:
                 }
             )
         return results
+
+    def score_relevance(self, query: str, hits: list[dict]) -> float:
+        """Score top retrieved hits with FlashRank strictly for out-of-scope gating."""
+        if not hits or self.ranker is None:
+            return 1.0
+        passages = [
+            {"id": i, "text": self.chunks[self.chunk_idx_by_id[h["chunk_id"]]][self.text_field][:1200]}
+            for i, h in enumerate(hits[:3])
+            if h["chunk_id"] in self.chunk_idx_by_id
+        ]
+        if not passages:
+            return 0.0
+        scored = self.ranker.rerank(RerankRequest(query=query, passages=passages))
+        return max((float(item["score"]) for item in scored), default=0.0)    
