@@ -17,7 +17,7 @@ Public Markdown Docs (38 FastAPI files -> 37 non-empty docs after 15-word filter
          ▼  src/retrieve.py — shared by both eval.py and src/api.py
    Reciprocal Rank Fusion (k=60)
          │
-         ▼  FlashRank Relevance Gate (threshold = 0.05, calibrated via F1 = 1.000)
+         ▼  FlashRank Relevance Gate (threshold = 0.70, held-out F1 = 0.968)
     ├── In-Scope     ──► LLM (JSON mode via httpx + retries) ──► src/verify.py (verbatim quote gate)
     └── Out-of-Scope ──► Direct LLM response (0 fake citations)
 ```
@@ -66,7 +66,7 @@ Measured via `python eval.py --with-llm --llm-sample 10` on a **seeded random sa
 ## Design Questions Answered
 
 - **How do I know retrieval got better, in numbers?**
-  `eval.py` benchmarks the exact same `HybridRetriever` class shipped in `src/api.py` on **Doc/Section/Chunk R@5**, **Chunk MRR@5**, and **median latency** across 52 queries, plus citation pass rate and faithfulness.
+  `eval.py` benchmarks the exact same `HybridRetriever` class shipped in `src/api.py` on **Doc/Section/Chunk R@5**, **Chunk MRR@5**, and **median latency** across 62 queries, plus citation pass rate and faithfulness.
 - **What happens for an exact code or name in the query?**
   The BM25 tokenizer (`[a-z0-9_-]+`) keeps hyphens and underscores intact so identifiers like `TS-999`, `root_path`, or `HTTP_201_CREATED` stay single tokens. RRF (`k=60`) merges BM25 and cosine similarity purely by rank position without comparing incompatible score scales.
 - **How do I prove each cited quote is real?**
@@ -74,16 +74,16 @@ Measured via `python eval.py --with-llm --llm-sample 10` on a **seeded random sa
 
 ## How to Run the Evaluation
 
-`data/eval_set.json` was generated from `data/chunks.json` via `scripts/build_eval_set.py` (round-robin across all 37 docs, alternating paraphrased and exact-identifier questions, plus 12 hand-written out-of-scope queries).
+`data/eval_set.json` was generated from `data/chunks.json` via `scripts/build_eval_set.py` (round-robin across all 37 docs, alternating paraphrased and exact-identifier questions, plus 22 out-of-scope queries (12 general + 10 hard near-misses)).
 
 ```powershell
-# Re-run the 52-question retrieval benchmark + regenerate docs/threshold_distribution.png
+# Re-run the 62-question retrieval benchmark + regenerate docs/threshold_distribution.png
 python eval.py
 
 # Also measure Verbatim Citation Pass Rate and Faithfulness (requires Ollama or Groq env vars)
 python eval.py --with-llm --llm-sample 10
 
-# Optional: regenerate the 52-question eval set or LLM contextual summaries
+# Optional: regenerate the 62-question eval set or LLM contextual summaries
 python -m scripts.build_eval_set
 python -m scripts.add_llm_context
 ```
@@ -93,7 +93,7 @@ python -m scripts.add_llm_context
 ```text
 hybrid-rag/
 ├── app.py                        # Streamlit frontend (HTML-escaped, live retrieval controls)
-├── eval.py                       # 52-question retrieval + threshold + faithfulness benchmark
+├── eval.py                       # 62-question retrieval + threshold + faithfulness benchmark
 ├── lab1_hybrid.py                # Minimal BM25 + Dense + RRF teaching script
 ├── scripts/
 │   ├── build_eval_set.py         # Generates 52 chunk/section-level + out-of-scope queries
@@ -106,7 +106,7 @@ hybrid-rag/
 │   └── api.py                    # FastAPI service (/health, /query) using httpx + retries
 ├── data/
 │   ├── chunks.json               # 295 chunked FastAPI docs (raw, structural, LLM contextual)
-│   └── eval_set.json             # 52 evaluation queries (40 in-scope + 12 out-of-scope)
+│   └── eval_set.json             # 52 evaluation queries (40 in-scope + 22 out-of-scope)
 ├── docs/
 │   ├── threshold_distribution.png
 ├── Dockerfile
@@ -167,6 +167,6 @@ git -C temp_fastapi sparse-checkout set docs/en/docs
 ## Limitations & Next Steps
 
 - **Synthetic eval set bias:** The 40 in-scope questions were LLM-generated from the chunks themselves; replacing a subset with real user/StackOverflow FastAPI questions would make the benchmark harder and less correlated with chunk phrasing.
-- **End-to-end LLM sample size (`n=10`):** Generation metrics were bounded by Groq's 8,000 TPM free tier; scaling to `n=30+` and testing stricter grounding prompts should improve faithfulness above 60%.
+- **End-to-end LLM sample size (`n=10`):** Generation metrics were bounded by Groq's 8,000 TPM free tier; scaling to `n=30+` and testing stricter grounding prompts should improve faithfulness above 70%.
 - **3B contextual summaries & 256-token embedding ceiling:** Re-testing Anthropic-style contextual prefixes with a stronger summarizer (e.g., 70B+ model) and a longer-context embedding model (e.g., `bge-small-en-v1.5` or `nomic-embed-text`) is the logical next experiment.
 - **Domain-matched reranker:** Replacing web-trained `ms-marco-MiniLM-L-12-v2` with a code/technical-doc cross-encoder or skipping reranking in favor of `Hybrid RRF (structural prefix)` avoids the 2.3s CPU latency penalty.
