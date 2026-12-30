@@ -170,3 +170,5 @@ git -C temp_fastapi sparse-checkout set docs/en/docs
 - **End-to-end LLM sample size (`n=10`):** Generation metrics were bounded by Groq's 8,000 TPM free tier; scaling to `n=30+` and testing stricter grounding prompts should improve faithfulness above 70%.
 - **3B contextual summaries & 256-token embedding ceiling:** Re-testing Anthropic-style contextual prefixes with a stronger summarizer (e.g., 70B+ model) and a longer-context embedding model (e.g., `bge-small-en-v1.5` or `nomic-embed-text`) is the logical next experiment.
 - **Domain-matched reranker:** Replacing web-trained `ms-marco-MiniLM-L-12-v2` with a code/technical-doc cross-encoder or skipping reranking in favor of `Hybrid RRF (structural prefix)` avoids the 2.3s CPU latency penalty.
+
+![alt text](<Screenshot 2026-12-30 103741.png>)
