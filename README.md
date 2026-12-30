@@ -2,8 +2,6 @@
 
 A measurable Retrieval-Augmented Generation (RAG) service built over public FastAPI documentation. It pairs **BM25 keyword search**, **Qdrant dense vector search**, **Reciprocal Rank Fusion (RRF)**, a **data-calibrated FlashRank relevance gate**, and a **deterministic verbatim citation verifier**—served via **FastAPI**, **Streamlit**, and **Docker**.
 
-<!-- Drop a screenshot of your Streamlit UI at docs/streamlit_ui.png -->
-[docs/streamlit_ui.png]
 
 ## Architecture
 
@@ -111,7 +109,6 @@ hybrid-rag/
 │   └── eval_set.json             # 52 evaluation queries (40 in-scope + 12 out-of-scope)
 ├── docs/
 │   ├── threshold_distribution.png
-│   └── streamlit_ui.png
 ├── Dockerfile
 ├── docker-compose.yml            # Pinned qdrant/qdrant:v1.13.4 + FastAPI service
 └── requirements.txt
